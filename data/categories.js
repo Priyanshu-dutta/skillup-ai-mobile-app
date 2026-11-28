@@ -1,0 +1,60 @@
+// SkillUp AI - Categories Mock Data
+
+export const categories = [
+  {
+    id: '1',
+    title: 'Programming',
+    icon: 'code-2',
+    color: '#8B5CF6',
+    assessmentCount: 15,
+    description: 'Master programming languages and software development fundamentals.',
+  },
+  {
+    id: '2',
+    title: 'Web Development',
+    icon: 'globe',
+    color: '#22D3EE',
+    assessmentCount: 12,
+    description: 'Build modern websites and web applications with latest technologies.',
+  },
+  {
+    id: '3',
+    title: 'Artificial Intelligence',
+    icon: 'brain',
+    color: '#F59E0B',
+    assessmentCount: 8,
+    description: 'Explore machine learning, deep learning, and AI applications.',
+  },
+  {
+    id: '4',
+    title: 'Data Science',
+    icon: 'bar-chart-3',
+    color: '#22C55E',
+    assessmentCount: 10,
+    description: 'Analyze data, create visualizations, and derive insights.',
+  },
+  {
+    id: '5',
+    title: 'Communication',
+    icon: 'message-circle',
+    color: '#EC4899',
+    assessmentCount: 6,
+    description: 'Improve verbal, written, and interpersonal communication skills.',
+  },
+  {
+    id: '6',
+    title: 'Aptitude',
+    icon: 'lightbulb',
+    color: '#F97316',
+    assessmentCount: 9,
+    description: 'Sharpen logical reasoning, quantitative, and analytical abilities.',
+  },
+  {
+    id: '7',
+    title: 'Business Skills',
+    icon: 'briefcase',
+    color: '#6366F1',
+    assessmentCount: 7,
+    description: 'Develop leadership, management, and entrepreneurial skills.',
+  },
+];
