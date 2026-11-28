@@ -54,12 +54,8 @@ export default function AssessmentDetailScreen() {
   };
 
   const handleStart = () => {
-    setStarted(true);
-    Alert.alert(
-      'Assessment Ready',
-      `You are starting "${assessment.title}" (${assessment.questions} questions, ${assessment.duration}).\n\nInteractive AI-driven question engine will be connected in the next phase.`,
-      [{ text: 'Got it' }]
-    );
+    // Navigate to the assessment taking screen, passing the assessment ID
+    router.push({ pathname: `/assessment/${assessment.id}/take` });
   };
 
   return (
