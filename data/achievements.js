@@ -73,7 +73,7 @@ export const achievementList = [
     id: 'streak_7',
     title: '7‑Day Streak',
     description: 'Maintain a 7‑day learning streak.',
-    icon: 'Fire',
+    icon: 'Zap',
     category: 'Streak',
   },
   {
