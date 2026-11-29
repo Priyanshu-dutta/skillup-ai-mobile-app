@@ -2,7 +2,7 @@ import React from 'react';
 import { Tabs } from 'expo-router';
 import { View, StyleSheet, Platform } from 'react-native';
 import {
-  Home, Compass, ClipboardList, BarChart3, User,
+  Home, Compass, ClipboardList, BarChart3, User, BookOpen,
 } from 'lucide-react-native';
 import Colors from '../../constants/colors';
 import Typography from '../../constants/typography';
@@ -64,7 +64,16 @@ export default function TabLayout() {
           ),
         }}
       />
-    </Tabs>
+          <Tabs.Screen
+        name="learning-paths"
+        options={{
+          title: 'Learn',
+          tabBarIcon: ({ color, size }) => (
+            <BookOpen size={22} color={color} />
+          ),
+        }}
+      />
+      </Tabs>
   );
 }
 

@@ -15,8 +15,10 @@ import Colors from '../../constants/colors';
 import Typography from '../../constants/typography';
 import { Spacing, BorderRadius } from '../../constants/typography';
 import { userData } from '../../data/user';
-import { recommendedAssessments } from '../../data/assessments';
-import { recentActivities } from '../../data/activities';
+import { learningPaths } from '../../data/learningPaths';
+import LearningPathCard from '../../components/learning/LearningPathCard';
+import { useLearningPaths } from '../../hooks/useLearningPaths';
+import { markPathCompleted } from '../../utils/learningProgress';
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
@@ -149,6 +151,24 @@ export default function HomeScreen() {
           </Card>
         </View>
 
+        {/* Recommended Learning Paths */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Recommended Learning Paths</Text>
+            <TouchableOpacity>
+              <Text style={styles.seeAll}>See All</Text>
+            </TouchableOpacity>
+          </View>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.recommendedScroll}
+          >
+            {learningPaths.map((lp) => (
+              <LearningPathCard key={lp.id} path={lp} />
+            ))}
+          </ScrollView>
+        </View>
         {/* Recommended Assessments */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
