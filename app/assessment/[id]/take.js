@@ -96,7 +96,8 @@ export default function AssessmentTakeScreen() {
       answeredCount: Object.keys(answers).length,
       unansweredCount: unansweredCount(),
       markedCount: Object.keys(marked).filter((qid) => marked[qid]).length,
-      timeTaken: assessment.duration.replace(' min', '') * 60 - remainingSec,
+      duration: parseInt(assessment.duration), // minutes
+      timeTaken: parseInt(assessment.duration) * 60 - remainingSec,
       remainingTime: remainingSec,
       timestamp: new Date().toISOString(),
       autoSubmitted: auto,
