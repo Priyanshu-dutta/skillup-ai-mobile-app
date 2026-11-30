@@ -1,12 +1,13 @@
-import React from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   ScrollView, View, Text, TouchableOpacity, StyleSheet, Alert, Switch,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import {
   User, Mail, Award, BookOpen, Bell, Edit3,
   LogOut, ChevronRight, Shield, HelpCircle, Star,
-  Settings,
+  Settings, Trophy, Target, BarChart2, Zap, Flame,
 } from 'lucide-react-native';
 import Card from '../../components/Card';
 import Badge from '../../components/Badge';
@@ -16,9 +17,26 @@ import Colors from '../../constants/colors';
 import Typography from '../../constants/typography';
 import { Spacing, BorderRadius } from '../../constants/typography';
 import { userData } from '../../data/user';
+import {
+  loadGamificationState,
+  getLevelInfo,
+  getGamificationStats,
+} from '../../utils/gamification';
 
 export default function ProfileScreen() {
+  const router = useRouter();
   const insets = useSafeAreaInsets();
+  const [gamification, setGamification] = useState(null);
+
+  const loadGamification = useCallback(async () => {
+    const st = await loadGamificationState();
+    const stats = getGamificationStats(st);
+    setGamification({ state: st, stats });
+  }, []);
+
+  useEffect(() => {
+    loadGamification();
+  }, [loadGamification]);
 
   const handleLogout = () => {
     Alert.alert(
@@ -51,28 +69,88 @@ export default function ProfileScreen() {
             <Mail size={14} color={Colors.textSecondary} />
             <Text style={styles.email}>{userData.email}</Text>
           </View>
-          <Badge text={userData.skillLevel} variant="default" />
+          <View style={{ flexDirection: 'row', gap: 6, marginTop: 4 }}>
+            <Badge
+              text={
+                gamification
+                  ? `Level ${gamification.stats.levelInfo.level}: ${gamification.stats.levelInfo.title}`
+                  : userData.skillLevel
+              }
+              variant="default"
+            />
+            {gamification && (
+              <Badge
+                text={`${gamification.stats.totalXP} XP`}
+                variant="success"
+              />
+            )}
+          </View>
         </View>
 
         {/* Quick Stats */}
         <Card style={styles.statsCard}>
           <View style={styles.statsRow}>
             <View style={styles.statItem}>
-              <Text style={styles.statValue}>{userData.overallScore}</Text>
-              <Text style={styles.statLabel}>Skill Score</Text>
+              <Text style={styles.statValue}>
+                {gamification ? gamification.stats.totalXP : userData.overallScore}
+              </Text>
+              <Text style={styles.statLabel}>Total XP</Text>
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statItem}>
-              <Text style={styles.statValue}>{userData.totalAssessments}</Text>
+              <Text style={styles.statValue}>
+                {gamification
+                  ? gamification.stats.assessmentsCompleted
+                  : userData.totalAssessments}
+              </Text>
               <Text style={styles.statLabel}>Assessments</Text>
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statItem}>
-              <Text style={styles.statValue}>{userData.learningStreak}d</Text>
+              <Text style={styles.statValue}>
+                {gamification
+                  ? `${gamification.stats.streak}d`
+                  : `${userData.learningStreak}d`}
+              </Text>
               <Text style={styles.statLabel}>Streak</Text>
             </View>
           </View>
         </Card>
+
+        {/* Gamification & Achievements Hub */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Gamification & Milestones</Text>
+          <Card padding={0}>
+            <ProfileOption
+              icon={<Trophy size={20} color="#22D3EE" />}
+              title="Badges & Achievements"
+              subtitle={
+                gamification
+                  ? `${gamification.stats.achievementsUnlocked} of ${gamification.stats.totalAchievements} unlocked`
+                  : 'View all your achievement badges'
+              }
+              onPress={() => router.push('/achievements')}
+            />
+            <View style={styles.optionDivider} />
+            <ProfileOption
+              icon={<BarChart2 size={20} color="#8B5CF6" />}
+              title="Gamification Statistics"
+              subtitle="XP activity breakdown, levels, streak stats"
+              onPress={() => router.push('/gamification-stats')}
+            />
+            <View style={styles.optionDivider} />
+            <ProfileOption
+              icon={<Target size={20} color="#10B981" />}
+              title="Daily Learning Goal"
+              subtitle={
+                gamification
+                  ? `Target: ${gamification.state.dailyGoal?.target || 1} lesson/day`
+                  : 'Customize your daily learning goals'
+              }
+              onPress={() => router.push('/daily-goals')}
+            />
+          </Card>
+        </View>
 
         {/* Skills Being Learned */}
         <View style={styles.section}>
@@ -156,8 +234,8 @@ export default function ProfileScreen() {
             <ProfileOption
               icon={<Bell size={20} color={Colors.primary} />}
               title="Notifications"
-              subtitle="Manage push notifications"
-              onPress={() => showComingSoon('Notification settings')}
+              subtitle="Reminders, streak alerts, goals"
+              onPress={() => router.push('/notification-settings')}
             />
             <View style={styles.optionDivider} />
             <ProfileOption

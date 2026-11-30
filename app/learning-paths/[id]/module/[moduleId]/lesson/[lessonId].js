@@ -1,9 +1,11 @@
 // app/learning-paths/[id]/module/[moduleId]/lesson/[lessonId].js
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { learningContent } from '../../../../../../data/learningContent';
 import { markLessonCompleted } from '../../../../../../utils/learningProgress';
+import { awardLessonXP } from '../../../../../../utils/gamification';
+import CelebrationModal from '../../../../../../components/gamification/CelebrationModal';
 import Colors from '../../../../../../constants/colors';
 
 export default function LessonScreen() {
@@ -11,6 +13,14 @@ export default function LessonScreen() {
   const router = useRouter();
   const [lesson, setLesson] = useState(null);
   const [moduleLessons, setModuleLessons] = useState([]);
+  const [isCompleted, setIsCompleted] = useState(false);
+  const [celebration, setCelebration] = useState({
+    visible: false,
+    title: '',
+    subtitle: '',
+    xp: 0,
+    icon: 'Trophy',
+  });
 
   useEffect(() => {
     const pathData = learningContent[id];
@@ -34,6 +44,41 @@ export default function LessonScreen() {
 
   const markComplete = async () => {
     await markLessonCompleted(id, moduleId, lesson.id);
+    setIsCompleted(true);
+
+    const result = await awardLessonXP(id, moduleId, lesson.id);
+    if (result.alreadyAwarded) {
+      Alert.alert('Lesson Completed', 'Lesson marked complete! (XP was already awarded previously)');
+      return;
+    }
+
+    if (result.leveledUp) {
+      setCelebration({
+        visible: true,
+        title: 'Level Up!',
+        subtitle: `Awesome job! You reached Level ${result.newLevel}: ${result.newLevelTitle}!`,
+        xp: result.totalAdded,
+        icon: 'Award',
+      });
+    } else if (result.unlockedAchievements && result.unlockedAchievements.length > 0) {
+      const firstAch = result.unlockedAchievements[0];
+      setCelebration({
+        visible: true,
+        title: 'Achievement Unlocked!',
+        subtitle: `You unlocked "${firstAch.title}"! ${firstAch.description}`,
+        xp: result.totalAdded,
+        icon: 'Trophy',
+      });
+    } else {
+      const breakdownText = result.breakdown.map((b) => `• ${b.title}: +${b.xp} XP`).join('\n');
+      setCelebration({
+        visible: true,
+        title: 'Lesson Completed!',
+        subtitle: `Great work finishing this lesson!\n\n${breakdownText}`,
+        xp: result.totalAdded,
+        icon: 'Sparkles',
+      });
+    }
   };
 
   const navigateLesson = (offset) => {
@@ -75,6 +120,17 @@ export default function LessonScreen() {
           <Text style={styles.navButtonText}>Next</Text>
         </TouchableOpacity>
       </View>
+
+      <CelebrationModal
+        visible={celebration.visible}
+        onClose={() => setCelebration({ ...celebration, visible: false })}
+        title={celebration.title}
+        subtitle={celebration.subtitle}
+        xpEarned={celebration.xp}
+        iconName={celebration.icon}
+        onAction={() => router.push('/achievements')}
+        actionText="View Achievements"
+      />
     </ScrollView>
   );
 }

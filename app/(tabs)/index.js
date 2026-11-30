@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { ScrollView, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
   Trophy, BookOpen, Flame, Target, ArrowRight,
-  TrendingUp, Clock, CheckCircle,
+  TrendingUp, Clock, CheckCircle, Award, Sparkles, ChevronRight,
 } from 'lucide-react-native';
 import Card from '../../components/Card';
 import StatCard from '../../components/StatCard';
@@ -19,9 +20,28 @@ import { learningPaths } from '../../data/learningPaths';
 import LearningPathCard from '../../components/learning/LearningPathCard';
 import { useLearningPaths } from '../../hooks/useLearningPaths';
 import { markPathCompleted } from '../../utils/learningProgress';
+import XPLevelCard from '../../components/gamification/XPLevelCard';
+import StreakCard from '../../components/gamification/StreakCard';
+import DailyGoalCard from '../../components/gamification/DailyGoalCard';
+import {
+  loadGamificationState,
+  getLevelInfo,
+  getWeeklyActivityData,
+} from '../../utils/gamification';
 
 export default function HomeScreen() {
+  const router = useRouter();
   const insets = useSafeAreaInsets();
+  const [gamificationState, setGamificationState] = useState(null);
+
+  const refreshGamification = useCallback(async () => {
+    const st = await loadGamificationState();
+    setGamificationState(st);
+  }, []);
+
+  useEffect(() => {
+    refreshGamification();
+  }, [refreshGamification]);
 
   const getGreeting = () => {
     const hour = new Date().getHours();
@@ -46,10 +66,54 @@ export default function HomeScreen() {
               Ready to grow your skills today?
             </Text>
           </View>
-          <TouchableOpacity style={styles.avatar}>
+          <TouchableOpacity style={styles.avatar} onPress={() => router.push('/profile')}>
             <Text style={styles.avatarText}>{userData.initials}</Text>
           </TouchableOpacity>
         </View>
+
+        {/* Gamification Level & XP Card */}
+        {gamificationState && (
+          <XPLevelCard
+            levelInfo={getLevelInfo(gamificationState.totalXP)}
+            onPress={() => router.push('/gamification-stats')}
+          />
+        )}
+
+        {/* Streak & Daily Goal Cards Row */}
+        {gamificationState && (
+          <View style={styles.gamificationRow}>
+            <StreakCard
+              streak={gamificationState.streak}
+              weeklyActivity={getWeeklyActivityData(gamificationState)}
+            />
+            <DailyGoalCard
+              dailyGoal={gamificationState.dailyGoal}
+              onPress={() => router.push('/daily-goals')}
+            />
+          </View>
+        )}
+
+        {/* Achievements Quick Banner */}
+        {gamificationState && (
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => router.push('/achievements')}
+            style={styles.achievementsBanner}
+          >
+            <View style={styles.achievementsBannerLeft}>
+              <View style={styles.achievementsIconWrap}>
+                <Trophy size={18} color="#22D3EE" />
+              </View>
+              <View>
+                <Text style={styles.achievementsBannerTitle}>Badges & Achievements</Text>
+                <Text style={styles.achievementsBannerSub}>
+                  {Object.values(gamificationState.achievements || {}).filter(a => a.unlocked).length} badges unlocked • View all
+                </Text>
+              </View>
+            </View>
+            <ChevronRight size={16} color={Colors.textSecondary} />
+          </TouchableOpacity>
+        )}
 
         {/* Main Score Card */}
         <LinearGradient
@@ -403,5 +467,44 @@ const styles = StyleSheet.create({
   // Recommended
   recommendedScroll: {
     paddingRight: Spacing.lg,
+  },
+  gamificationRow: {
+    flexDirection: 'row',
+    gap: Spacing.sm,
+    marginBottom: Spacing.md,
+  },
+  achievementsBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: Colors.card,
+    borderRadius: BorderRadius.lg,
+    padding: Spacing.md,
+    borderWidth: 1,
+    borderColor: 'rgba(34, 211, 238, 0.25)',
+    marginBottom: Spacing.md,
+  },
+  achievementsBannerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+  },
+  achievementsIconWrap: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: 'rgba(34, 211, 238, 0.15)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  achievementsBannerTitle: {
+    fontSize: Typography.sizes.sm,
+    fontWeight: Typography.weights.bold,
+    color: Colors.text,
+  },
+  achievementsBannerSub: {
+    fontSize: Typography.sizes.xs,
+    color: Colors.textSecondary,
+    marginTop: 2,
   },
 });
