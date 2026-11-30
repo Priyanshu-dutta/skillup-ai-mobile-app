@@ -147,13 +147,21 @@ export default function AssessmentTakeScreen() {
           <Text style={styles.questionText}>{currentQuestion.question}</Text>
           {currentQuestion.options.map((opt, idx) => {
             const selected = answers[currentQuestion.id] === idx;
+            const letter = String.fromCharCode(65 + idx);
             return (
               <TouchableOpacity
                 key={idx}
                 style={[styles.optionBtn, selected && styles.optionSelected]}
                 onPress={() => selectOption(idx)}
               >
-                <Text style={[styles.optionText, selected && styles.optionTextSelected]}> {opt} </Text>
+                <View style={[styles.optionLetterCircle, selected && styles.optionLetterCircleSelected]}>
+                  <Text style={[styles.optionLetterText, selected && styles.optionLetterTextSelected]}>
+                    {letter}
+                  </Text>
+                </View>
+                <Text style={[styles.optionText, selected && styles.optionTextSelected]}>
+                  {opt}
+                </Text>
               </TouchableOpacity>
             );
           })}
@@ -213,12 +221,51 @@ const styles = StyleSheet.create({
   progressBarFill: { height: 4, backgroundColor: Colors.primary, borderRadius: 2 },
   content: { paddingHorizontal: Spacing.lg, paddingBottom: Spacing['3xl'] },
   questionCounter: { color: Colors.textSecondary, marginBottom: Spacing.sm, fontSize: Typography.sizes.md },
-  questionCard: { padding: Spacing.md },
-  questionText: { color: Colors.text, marginBottom: Spacing.sm, fontSize: Typography.sizes.md },
-  optionBtn: { borderWidth: 1, borderColor: Colors.border, borderRadius: BorderRadius.sm, padding: Spacing.sm, marginBottom: Spacing.xs },
-  optionSelected: { backgroundColor: Colors.primary, borderColor: Colors.primary },
-  optionText: { color: Colors.text },
-  optionTextSelected: { color: Colors.textOnPrimary },
+  questionCard: { padding: Spacing.md, marginBottom: Spacing.sm },
+  questionText: { color: Colors.text, marginBottom: Spacing.md, fontSize: Typography.sizes.base, fontWeight: Typography.weights.semibold, lineHeight: 22 },
+  optionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    borderWidth: 1.5,
+    borderColor: Colors.border,
+    borderRadius: BorderRadius.md,
+    padding: Spacing.md,
+    marginBottom: Spacing.sm,
+    backgroundColor: 'rgba(255, 255, 255, 0.03)',
+  },
+  optionSelected: {
+    backgroundColor: 'rgba(139, 92, 246, 0.15)',
+    borderColor: Colors.primary,
+  },
+  optionLetterCircle: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  optionLetterCircleSelected: {
+    backgroundColor: Colors.primary,
+  },
+  optionLetterText: {
+    fontSize: 12,
+    fontWeight: Typography.weights.bold,
+    color: Colors.textSecondary,
+  },
+  optionLetterTextSelected: {
+    color: '#FFFFFF',
+  },
+  optionText: {
+    flex: 1,
+    color: Colors.text,
+    fontSize: Typography.sizes.sm,
+  },
+  optionTextSelected: {
+    color: '#FFFFFF',
+    fontWeight: Typography.weights.semibold,
+  },
   actionRow: { marginVertical: Spacing.md, alignItems: 'center' },
   navRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.lg },
   gridContainer: { marginTop: Spacing.lg },

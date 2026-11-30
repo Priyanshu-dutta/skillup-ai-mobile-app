@@ -201,7 +201,11 @@ export default function HomeScreen() {
               label="Progress"
               style={{ marginTop: Spacing.md }}
             />
-            <TouchableOpacity style={styles.continueButton}>
+            <TouchableOpacity
+              style={styles.continueButton}
+              activeOpacity={0.85}
+              onPress={() => router.push('/learning-paths/lp1')}
+            >
               <LinearGradient
                 colors={Colors.primaryGradient}
                 start={{ x: 0, y: 0 }}
@@ -219,7 +223,7 @@ export default function HomeScreen() {
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Recommended Learning Paths</Text>
-            <TouchableOpacity>
+            <TouchableOpacity onPress={() => router.push('/(tabs)/learning-paths')}>
               <Text style={styles.seeAll}>See All</Text>
             </TouchableOpacity>
           </View>
@@ -229,15 +233,16 @@ export default function HomeScreen() {
             contentContainerStyle={styles.recommendedScroll}
           >
             {learningPaths.map((lp) => (
-              <LearningPathCard key={lp.id} path={lp} />
+              <LearningPathCard key={lp.id} path={lp} variant="horizontal" />
             ))}
           </ScrollView>
         </View>
+
         {/* Recommended Assessments */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Recommended Assessments</Text>
-            <TouchableOpacity>
+            <TouchableOpacity onPress={() => router.push('/(tabs)/assessments')}>
               <Text style={styles.seeAll}>See All</Text>
             </TouchableOpacity>
           </View>
@@ -251,7 +256,7 @@ export default function HomeScreen() {
                 key={assessment.id}
                 skill={assessment}
                 variant="recommended"
-                onPress={() => {}}
+                onPress={() => router.push(`/assessment/${assessment.id}`)}
               />
             ))}
           </ScrollView>
@@ -261,13 +266,14 @@ export default function HomeScreen() {
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Recent Activity</Text>
-            <TouchableOpacity>
+            <TouchableOpacity onPress={() => router.push('/(tabs)/progress')}>
               <Text style={styles.seeAll}>See All</Text>
             </TouchableOpacity>
           </View>
           {recentActivities.slice(0, 3).map((activity) => (
             <ActivityItem key={activity.id} activity={activity} />
           ))}
+        </View>
         </View>
 
         <View style={{ height: 20 }} />

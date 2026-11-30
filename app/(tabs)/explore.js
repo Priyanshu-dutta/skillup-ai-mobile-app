@@ -1,6 +1,7 @@
 import React from 'react';
-import { ScrollView, View, Text, StyleSheet, Alert } from 'react-native';
+import { ScrollView, View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import SearchBar from '../../components/SearchBar';
 import CategoryCard from '../../components/CategoryCard';
 import Colors from '../../constants/colors';
@@ -10,15 +11,12 @@ import { categories } from '../../data/categories';
 import { useSearch } from '../../hooks/useSearch';
 
 export default function ExploreScreen() {
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const { query, setQuery, filteredData } = useSearch(categories);
 
   const handleCategoryPress = (category) => {
-    Alert.alert(
-      category.title,
-      `${category.assessmentCount} assessments available in ${category.title}.\n\n${category.description}`,
-      [{ text: 'OK' }]
-    );
+    router.push('/(tabs)/assessments');
   };
 
   return (
